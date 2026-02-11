@@ -1,0 +1,85 @@
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  application:
+    name: audit-log-service
+
+  # Database
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/audit_db}
+    username: ${DB_USERNAME:audit}
+    password: ${DB_PASSWORD:audit123}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  # Flyway
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  # RabbitMQ
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_USERNAME:guest}
+    password: ${RABBIT_PASSWORD:guest}
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when_authorized
+
+# OpenAPI
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+
+# Audit service settings
+audit:
+  retry:
+    max-attempts: ${AUDIT_MAX_ATTEMPTS:5}
+    delays:
+      - 1000    # 1s
+      - 2000    # 2s
+      - 5000    # 5s
+      - 10000   # 10s
+      - 30000   # 30s
+  security:
+    enabled: ${AUDIT_SECURITY_ENABLED:true}
+    header-name: X-API-Key
+    api-keys:
+      - ${AUDIT_API_KEY:audit-service-dev-key-2026}
+    public-paths:
+      - /actuator/health
+      - /actuator/info
+      - /swagger-ui/**
+      - /v3/api-docs/**
+      - /api-docs/**
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.audit: DEBUG
+    org.springframework.amqp: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

@@ -1,0 +1,17 @@
+# Test profile - for integration tests with Testcontainers
+spring:
+  datasource:
+    url: jdbc:tc:postgresql:15-alpine:///audit_db
+    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
+
+  flyway:
+    enabled: true
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+logging:
+  level:
+    com.audit: DEBUG
+    org.testcontainers: INFO

@@ -1,0 +1,21 @@
+# Development profile - local development
+# Uses shared RabbitMQ from notification-service docker-compose (port 5672)
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5434/audit_db
+    username: audit
+    password: audit123
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
+  jpa:
+    show-sql: true
+
+logging:
+  level:
+    com.audit: DEBUG
+    org.springframework.amqp: DEBUG

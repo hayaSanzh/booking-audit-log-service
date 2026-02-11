@@ -1,0 +1,17 @@
+# Docker profile - for full stack docker-compose environment
+# Uses shared RabbitMQ container from root docker-compose.yml
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres-audit:5432/audit_db
+    username: audit
+    password: audit_pass
+
+  rabbitmq:
+    host: rabbitmq
+    port: 5672
+    username: guest
+    password: guest
+
+logging:
+  level:
+    com.audit: INFO

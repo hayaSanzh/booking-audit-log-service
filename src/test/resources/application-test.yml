@@ -1,0 +1,22 @@
+# Test profile - uses local Docker Compose services
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5434/audit_db
+    username: audit
+    password: audit123
+    driver-class-name: org.postgresql.Driver
+
+  flyway:
+    enabled: true
+    
+  rabbitmq:
+    host: localhost
+    port: 5672
+
+# Test API key configuration
+audit:
+  security:
+    enabled: true
+    api-keys:
+      - test-api-key-12345
+      - another-test-key-67890

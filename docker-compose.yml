@@ -1,0 +1,57 @@
+# =============================================================================
+# Audit Log Service - Standalone Development
+# =============================================================================
+# Use this for standalone audit-log-service development.
+# For full stack, use the root docker-compose.yml in /projects/
+# =============================================================================
+
+services:
+  # === PostgreSQL Database ===
+  audit-db:
+    image: postgres:15-alpine
+    container_name: audit-db
+    environment:
+      POSTGRES_DB: audit_db
+      POSTGRES_USER: audit
+      POSTGRES_PASSWORD: audit123
+    ports:
+      - "5434:5432"
+    volumes:
+      - audit-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U audit -d audit_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - audit-network
+
+  # === RabbitMQ Message Broker ===
+  # NOTE: For full stack, use shared RabbitMQ from notification-service (port 5672)
+  # This standalone RabbitMQ uses port 5672 to match dev profile
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: audit-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"     # AMQP
+      - "15672:15672"   # Management UI
+    volumes:
+      - audit-rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - audit-network
+
+volumes:
+  audit-db-data:
+  audit-rabbitmq-data:
+
+networks:
+  audit-network:
+    driver: bridge
